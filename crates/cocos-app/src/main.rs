@@ -1,10 +1,35 @@
-use cocos_core::load_exercises_from_str;
+mod scene;
+mod state;
+mod ui;
 
-const STARTER_EXERCISES: &str = include_str!("../../../assets/exercises/exercises.json");
+use bevy::asset::AssetPlugin;
+use bevy::prelude::*;
+use bevy_egui::EguiPlugin;
+use state::{AppState, resolve_asset_path};
 
 fn main() {
-    let count = load_exercises_from_str(STARTER_EXERCISES)
-        .map(|list| list.len())
-        .unwrap_or(0);
-    println!("Cocos — Native Windows Exercise & Stretching Studio ({count} starter movements)");
+    let app_state = AppState::initialize();
+    let assets_dir = resolve_asset_path("assets");
+
+    App::new()
+        .insert_resource(app_state)
+        .add_plugins(
+            DefaultPlugins
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "Cocos — Personal Movement & Stretching Studio".to_string(),
+                        resolution: (1440, 900).into(),
+                        ..default()
+                    }),
+                    ..default()
+                })
+                .set(AssetPlugin {
+                    file_path: assets_dir.to_string_lossy().to_string(),
+                    ..default()
+                }),
+        )
+        .add_plugins(EguiPlugin::default())
+        .add_plugins(scene::ScenePlugin)
+        .add_plugins(ui::UiPlugin)
+        .run();
 }

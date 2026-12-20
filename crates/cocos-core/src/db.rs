@@ -4,10 +4,11 @@ use crate::models::{
 };
 use rusqlite::{Connection, params};
 use std::path::Path;
+use std::sync::Mutex;
 
 /// Local SQLite database wrapper with WAL mode and FTS5 exercise search.
 pub struct CocosDb {
-    conn: Connection,
+    conn: Mutex<Connection>,
 }
 
 impl CocosDb {
@@ -16,7 +17,9 @@ impl CocosDb {
         let conn = Connection::open(path)?;
         conn.pragma_update(None, "journal_mode", "WAL")?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
-        let db = Self { conn };
+        let db = Self {
+            conn: Mutex::new(conn),
+        };
         db.migrate()?;
         Ok(db)
     }
@@ -25,13 +28,16 @@ impl CocosDb {
     pub fn open_in_memory() -> Result<Self> {
         let conn = Connection::open_in_memory()?;
         conn.pragma_update(None, "foreign_keys", "ON")?;
-        let db = Self { conn };
+        let db = Self {
+            conn: Mutex::new(conn),
+        };
         db.migrate()?;
         Ok(db)
     }
 
     fn migrate(&self) -> Result<()> {
-        self.conn.execute_batch(
+        let conn = self.conn.lock().expect("db mutex poisoned");
+        conn.execute_batch(
             "
             CREATE TABLE IF NOT EXISTS exercises (
                 id TEXT PRIMARY KEY,
@@ -93,7 +99,8 @@ impl CocosDb {
 
     /// Inserts or updates a batch of exercises and refreshes their FTS5 index entries.
     pub fn upsert_exercises(&mut self, exercises: &[Exercise]) -> Result<()> {
-        let tx = self.conn.transaction()?;
+        let mut conn = self.conn.lock().expect("db mutex poisoned");
+        let tx = conn.transaction()?;
         for ex in exercises {
             let primary_json = serde_json::to_string(&ex.primary_muscles)?;
             let secondary_json = serde_json::to_string(&ex.secondary_muscles)?;
@@ -203,7 +210,8 @@ impl CocosDb {
 
         sql.push_str("ORDER BY e.name ASC");
 
-        let mut stmt = self.conn.prepare(&sql)?;
+        let conn = self.conn.lock().expect("db mutex poisoned");
+        let mut stmt = conn.prepare(&sql)?;
         let rows = stmt.query_map(rusqlite::params_from_iter(bound_values.iter()), |row| {
             let cat_str: String = row.get(2)?;
             let area_str: String = row.get(3)?;
@@ -287,7 +295,8 @@ impl CocosDb {
             ));
         }
 
-        let tx = self.conn.transaction()?;
+        let mut conn = self.conn.lock().expect("db mutex poisoned");
+        let tx = conn.transaction()?;
         tx.execute(
             "INSERT INTO routines (id, name, description)
              VALUES (?1, ?2, ?3)
@@ -323,7 +332,8 @@ impl CocosDb {
 
     /// Loads all routines with their ordered items.
     pub fn list_routines(&self) -> Result<Vec<Routine>> {
-        let mut r_stmt = self.conn.prepare(
+        let conn = self.conn.lock().expect("db mutex poisoned");
+        let mut r_stmt = conn.prepare(
             "SELECT id, name, description FROM routines ORDER BY created_at ASC, name ASC",
         )?;
         let routine_rows = r_stmt.query_map([], |row| {
@@ -337,7 +347,7 @@ impl CocosDb {
         let mut routines = Vec::new();
         for r in routine_rows {
             let (id, name, description) = r?;
-            let mut i_stmt = self.conn.prepare(
+            let mut i_stmt = conn.prepare(
                 "SELECT exercise_id, order_index, sets, target_value, rest_seconds
                  FROM routine_items WHERE routine_id = ?1 ORDER BY order_index ASC",
             )?;
@@ -372,17 +382,19 @@ impl CocosDb {
         exercise_id: &str,
         duration_seconds: u32,
     ) -> Result<i64> {
-        self.conn.execute(
+        let conn = self.conn.lock().expect("db mutex poisoned");
+        conn.execute(
             "INSERT INTO session_logs (routine_id, exercise_id, duration_seconds)
              VALUES (?1, ?2, ?3)",
             params![routine_id, exercise_id, duration_seconds],
         )?;
-        Ok(self.conn.last_insert_rowid())
+        Ok(conn.last_insert_rowid())
     }
 
     /// Returns the most recent session logs (newest first).
     pub fn recent_logs(&self, limit: usize) -> Result<Vec<SessionLog>> {
-        let mut stmt = self.conn.prepare(
+        let conn = self.conn.lock().expect("db mutex poisoned");
+        let mut stmt = conn.prepare(
             "SELECT id, routine_id, exercise_id, completed_at, duration_seconds
              FROM session_logs ORDER BY id DESC LIMIT ?1",
         )?;

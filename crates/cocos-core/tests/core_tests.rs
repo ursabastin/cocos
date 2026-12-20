@@ -1,9 +1,28 @@
 use cocos_core::{
     BodyArea, Category, CocosDb, ExerciseFilter, Routine, RoutineItem, Tempo, TimerPhase,
-    TimerState, load_exercises_from_str,
+    TimerState, build_catalog_from_glb, discover_glb_animations, load_exercises_from_str,
 };
 
 const SAMPLE_EXERCISES_JSON: &str = include_str!("../../../assets/exercises/exercises.json");
+
+#[test]
+fn discovers_all_glb_animations_into_catalog() {
+    let glb_path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../assets/models/exercises.glb"
+    );
+    let bytes = std::fs::read(glb_path).expect("read exercises.glb");
+    let clips = discover_glb_animations(&bytes).expect("parse glb animations");
+    assert!(
+        clips.len() >= 400,
+        "expected 400+ clips, got {}",
+        clips.len()
+    );
+
+    let starter = load_exercises_from_str(SAMPLE_EXERCISES_JSON).expect("valid exercises json");
+    let catalog = build_catalog_from_glb(&starter, &clips, "assets/models/exercises.glb");
+    assert!(catalog.len() >= 400);
+}
 
 #[test]
 fn loads_starter_exercises_and_searches_with_fts5() {
