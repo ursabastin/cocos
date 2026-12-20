@@ -1,4 +1,4 @@
-use crate::state::{AppState, CameraPreset};
+use crate::state::{AppSection, AppState, ThemeMode};
 use bevy::gltf::Gltf;
 use bevy::input::mouse::{MouseMotion, MouseWheel};
 use bevy::prelude::*;
@@ -10,13 +10,14 @@ pub struct ScenePlugin;
 
 impl Plugin for ScenePlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(ClearColor(Color::srgb_u8(14, 17, 22)))
+        app.insert_resource(ClearColor(Color::srgb_u8(247, 247, 248)))
             .init_resource::<OrbitCamera>()
             .init_resource::<AnimationLibrary>()
             .add_systems(Startup, setup_studio_scene)
             .add_systems(
                 Update,
                 (
+                    sync_theme_and_visibility,
                     build_animation_graph_on_load,
                     sync_selected_animation,
                     update_orbit_camera,
@@ -25,6 +26,12 @@ impl Plugin for ScenePlugin {
             );
     }
 }
+
+#[derive(Component)]
+struct StudioFloor;
+
+#[derive(Component)]
+struct MannequinRoot;
 
 #[derive(Resource)]
 struct MannequinAsset(Handle<Gltf>);
@@ -49,9 +56,9 @@ impl Default for OrbitCamera {
     fn default() -> Self {
         Self {
             yaw: 0.45,
-            pitch: 0.25,
-            distance: 3.1,
-            target: Vec3::new(0.0, 0.9, 0.0),
+            pitch: 0.22,
+            distance: 2.95,
+            target: Vec3::new(0.0, 0.90, 0.0),
         }
     }
 }
@@ -62,61 +69,94 @@ fn setup_studio_scene(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    // Load the MIT-licensed exercises.glb mannequin + 435 animations
     let gltf_handle: Handle<Gltf> = asset_server.load("models/exercises.glb");
     commands.insert_resource(MannequinAsset(gltf_handle));
-    commands.spawn(WorldAssetRoot(
-        asset_server.load(GltfAssetLabel::Scene(0).from_asset("models/exercises.glb")),
+    commands.spawn((
+        MannequinRoot,
+        WorldAssetRoot(
+            asset_server.load(GltfAssetLabel::Scene(0).from_asset("models/exercises.glb")),
+        ),
     ));
 
     // Studio floor disc
     commands.spawn((
-        Mesh3d(meshes.add(Circle::new(1.6))),
+        StudioFloor,
+        Mesh3d(meshes.add(Circle::new(1.55))),
         MeshMaterial3d(materials.add(StandardMaterial {
-            base_color: Color::srgb_u8(22, 27, 34),
-            perceptual_roughness: 0.85,
-            metallic: 0.05,
+            base_color: Color::srgb_u8(234, 236, 239),
+            perceptual_roughness: 0.9,
+            metallic: 0.01,
             ..default()
         })),
         Transform::from_rotation(Quat::from_rotation_x(-FRAC_PI_2)),
     ));
 
-    // Key light (cool neutral)
+    // Key light
     commands.spawn((
         DirectionalLight {
-            illuminance: 10_000.0,
+            illuminance: 12_000.0,
             ..default()
         },
-        Transform::from_xyz(3.0, 5.0, 4.0).looking_at(Vec3::new(0.0, 0.9, 0.0), Vec3::Y),
+        Transform::from_xyz(3.0, 5.5, 4.0).looking_at(Vec3::new(0.0, 0.9, 0.0), Vec3::Y),
     ));
 
-    // Subtle teal rim light
+    // Soft teal rim light
     commands.spawn((
         PointLight {
-            color: Color::srgb_u8(45, 212, 191),
-            intensity: 40_000.0,
+            color: Color::srgb_u8(20, 184, 166),
+            intensity: 35_000.0,
             range: 12.0,
             ..default()
         },
         Transform::from_xyz(-2.5, 2.2, -2.5),
     ));
 
-    // Warm fill light
+    // Neutral fill light
     commands.spawn((
         PointLight {
-            color: Color::srgb_u8(240, 244, 248),
-            intensity: 25_000.0,
+            color: Color::srgb_u8(248, 250, 252),
+            intensity: 30_000.0,
             range: 12.0,
             ..default()
         },
         Transform::from_xyz(2.5, 1.8, -2.0),
     ));
 
-    // Orbit camera
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(1.3, 1.6, 2.8).looking_at(Vec3::new(0.0, 0.9, 0.0), Vec3::Y),
     ));
+}
+
+#[allow(clippy::type_complexity)]
+fn sync_theme_and_visibility(
+    state: Res<AppState>,
+    mut clear_color: ResMut<ClearColor>,
+    floor_query: Query<&MeshMaterial3d<StandardMaterial>, With<StudioFloor>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut vis_query: Query<&mut Visibility, Or<(With<MannequinRoot>, With<StudioFloor>)>>,
+) {
+    let show_stage = state.section == AppSection::Studio;
+    for mut vis in &mut vis_query {
+        *vis = if show_stage {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+    }
+
+    if state.is_changed() {
+        let (bg, floor_col) = match state.theme {
+            ThemeMode::Light => (Color::srgb_u8(247, 247, 248), Color::srgb_u8(234, 236, 239)),
+            ThemeMode::Dark => (Color::srgb_u8(17, 18, 21), Color::srgb_u8(27, 29, 34)),
+        };
+        clear_color.0 = bg;
+        for mat_handle in &floor_query {
+            if let Some(mut mat) = materials.get_mut(&mat_handle.0) {
+                mat.base_color = floor_col;
+            }
+        }
+    }
 }
 
 fn build_animation_graph_on_load(
@@ -187,7 +227,9 @@ fn sync_selected_animation(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn update_orbit_camera(
+    time: Res<Time>,
     mut state: ResMut<AppState>,
     mut orbit: ResMut<OrbitCamera>,
     mouse_buttons: Res<ButtonInput<MouseButton>>,
@@ -196,41 +238,18 @@ fn update_orbit_camera(
     mut egui_ctx: EguiContexts,
     mut cameras: Query<&mut Transform, With<Camera3d>>,
 ) {
-    if let Some(preset) = state.camera_preset.take() {
-        match preset {
-            CameraPreset::ThreeQuarter => {
-                orbit.yaw = 0.45;
-                orbit.pitch = 0.25;
-                orbit.distance = 3.1;
-            }
-            CameraPreset::Front => {
-                orbit.yaw = 0.0;
-                orbit.pitch = 0.15;
-                orbit.distance = 3.0;
-            }
-            CameraPreset::Side => {
-                orbit.yaw = FRAC_PI_2;
-                orbit.pitch = 0.15;
-                orbit.distance = 3.0;
-            }
-            CameraPreset::Back => {
-                orbit.yaw = std::f32::consts::PI;
-                orbit.pitch = 0.15;
-                orbit.distance = 3.0;
-            }
-        }
-    }
-
     let pointer_over_ui = egui_ctx
         .ctx_mut()
         .map(|ctx| ctx.is_pointer_over_egui() || ctx.egui_wants_pointer_input())
         .unwrap_or(false);
 
-    if !pointer_over_ui {
+    let mut user_orbiting = false;
+    if !state.mannequin_locked && state.section == AppSection::Studio && !pointer_over_ui {
         if mouse_buttons.pressed(MouseButton::Left) || mouse_buttons.pressed(MouseButton::Right) {
             for ev in mouse_motion.read() {
                 orbit.yaw -= ev.delta.x * 0.008;
                 orbit.pitch = (orbit.pitch + ev.delta.y * 0.008).clamp(-0.35, 1.25);
+                user_orbiting = true;
             }
         } else {
             mouse_motion.clear();
@@ -238,10 +257,24 @@ fn update_orbit_camera(
 
         for ev in mouse_wheel.read() {
             orbit.distance = (orbit.distance - ev.y * 0.25).clamp(1.4, 6.5);
+            user_orbiting = true;
         }
     } else {
         mouse_motion.clear();
         mouse_wheel.clear();
+    }
+
+    if user_orbiting {
+        state.target_camera_pose.yaw = orbit.yaw;
+        state.target_camera_pose.pitch = orbit.pitch;
+        state.target_camera_pose.distance = orbit.distance;
+    } else {
+        // Smoothly frame the mannequin to the active exercise's optimal angle & position
+        let t = (time.delta_secs() * 8.0).clamp(0.0, 1.0);
+        orbit.yaw = orbit.yaw + (state.target_camera_pose.yaw - orbit.yaw) * t;
+        orbit.pitch = orbit.pitch + (state.target_camera_pose.pitch - orbit.pitch) * t;
+        orbit.distance = orbit.distance + (state.target_camera_pose.distance - orbit.distance) * t;
+        orbit.target = orbit.target.lerp(state.target_camera_pose.target, t);
     }
 
     let offset = Vec3::new(
@@ -263,6 +296,7 @@ fn tick_session_timer(time: Res<Time>, mut state: ResMut<AppState>) {
         let duration = u32::from(ex.default_reps)
             * u32::from(ex.tempo.eccentric_secs + ex.tempo.hold_secs + ex.tempo.concentric_secs);
         let _ = state.db.log_session(None, &ex.id, duration.max(10));
+        state.refresh_history();
         state.status_note = format!("Logged completed session: {}", ex.name);
     }
 }
