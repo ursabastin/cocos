@@ -1,0 +1,6 @@
+/target/
+.learn/
+*.db
+*.db-wal
+*.db-shm
+.env

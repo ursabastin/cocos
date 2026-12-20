@@ -1,0 +1,178 @@
+[
+  {
+    "id": "neck-side-tilt",
+    "name": "Lateral Neck Tilt Stretch",
+    "category": "stretch",
+    "body_area": "neck",
+    "primary_muscles": ["Upper Trapezius", "Levator Scapulae"],
+    "secondary_muscles": ["Scalenes"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "neck_side_tilt",
+    "default_hold_secs": 30,
+    "default_reps": 2,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 30, "concentric_secs": 3 },
+    "cues": [
+      "Sit tall with both shoulders relaxed down away from ears.",
+      "Gently tilt right ear toward right shoulder without rotating chin.",
+      "Breathe slowly into the side of the neck during the hold."
+    ],
+    "common_mistakes": [
+      "Shrugging the opposite shoulder up toward the ear.",
+      "Pulling aggressively on the head with your hand."
+    ]
+  },
+  {
+    "id": "thoracic-open-book",
+    "name": "Thoracic Open-Book Rotation",
+    "category": "mobility",
+    "body_area": "back",
+    "primary_muscles": ["Thoracic Erectors", "Obliques"],
+    "secondary_muscles": ["Pectoralis Major", "Rhomboids"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "thoracic_open_book",
+    "default_hold_secs": 5,
+    "default_reps": 8,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 5, "concentric_secs": 2 },
+    "cues": [
+      "Lie on your side with top knee bent to 90 degrees and pinned to the floor.",
+      "Sweep your top arm open like a book while following your hand with your eyes.",
+      "Keep the top knee grounded so rotation comes from the upper back."
+    ],
+    "common_mistakes": [
+      "Letting the top knee lift off the floor to fake extra range.",
+      "Rushing the rotation without exhaling at the end range."
+    ]
+  },
+  {
+    "id": "shoulder-wall-slides",
+    "name": "Scapular Wall Slides",
+    "category": "mobility",
+    "body_area": "shoulders",
+    "primary_muscles": ["Lower Trapezius", "Serratus Anterior"],
+    "secondary_muscles": ["Posterior Deltoid", "Rotator Cuff"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "shoulder_wall_slides",
+    "default_hold_secs": 2,
+    "default_reps": 10,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 2, "concentric_secs": 3 },
+    "cues": [
+      "Stand with lower back gently braced and forearms vertical against the wall.",
+      "Slide arms overhead into a Y shape without flaring your ribs.",
+      "Pull shoulder blades down and back as you return."
+    ],
+    "common_mistakes": [
+      "Arching the lower back away from the wall as arms rise.",
+      "Shrugging shoulders up toward the neck."
+    ]
+  },
+  {
+    "id": "cat-cow-flow",
+    "name": "Cat-Cow Spinal Mobilization",
+    "category": "mobility",
+    "body_area": "back",
+    "primary_muscles": ["Erector Spinae", "Rectus Abdominis"],
+    "secondary_muscles": ["Multifidus", "Serratus Anterior"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "cat_cow_flow",
+    "default_hold_secs": 2,
+    "default_reps": 10,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 2, "concentric_secs": 3 },
+    "cues": [
+      "Stack wrists directly under shoulders and knees under hips.",
+      "Inhale to drop belly and lift chest gently; exhale to round spine segment by segment.",
+      "Initiate movement from the pelvis rather than snapping the neck."
+    ],
+    "common_mistakes": [
+      "Collapsing into the lower back with locked elbows.",
+      "Moving too fast without coordinating breath."
+    ]
+  },
+  {
+    "id": "hip-flexor-half-kneel",
+    "name": "Half-Kneeling Hip Flexor Stretch",
+    "category": "stretch",
+    "body_area": "hips",
+    "primary_muscles": ["Iliopsoas", "Rectus Femoris"],
+    "secondary_muscles": ["Gluteus Maximus"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "hip_flexor_half_kneel",
+    "default_hold_secs": 30,
+    "default_reps": 2,
+    "tempo": { "eccentric_secs": 2, "hold_secs": 30, "concentric_secs": 2 },
+    "cues": [
+      "Squeeze the glute of the back leg and tuck your pelvis slightly under.",
+      "Shift weight forward just an inch or two until you feel a clean front-hip stretch.",
+      "Keep torso upright rather than leaning forward."
+    ],
+    "common_mistakes": [
+      "Over-arching the lower back to push hips forward.",
+      "Letting the front knee cave inward."
+    ]
+  },
+  {
+    "id": "hamstring-hinge-stretch",
+    "name": "Standing Hamstring Hinge Stretch",
+    "category": "stretch",
+    "body_area": "legs",
+    "primary_muscles": ["Hamstrings"],
+    "secondary_muscles": ["Gastrocnemius", "Gluteus Maximus"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "hamstring_hinge_stretch",
+    "default_hold_secs": 30,
+    "default_reps": 2,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 30, "concentric_secs": 2 },
+    "cues": [
+      "Place one heel slightly forward with a soft micro-bend in the knee.",
+      "Hinge hips backward with a flat, long spine—do not round your upper back.",
+      "Keep toes relaxed or lightly flexed toward your shin."
+    ],
+    "common_mistakes": [
+      "Rounding the lumbar spine to force hands toward the floor.",
+      "Locking the front knee completely stiff."
+    ]
+  },
+  {
+    "id": "bodyweight-squat",
+    "name": "Controlled Bodyweight Squat",
+    "category": "strength",
+    "body_area": "legs",
+    "primary_muscles": ["Quadriceps", "Gluteus Maximus"],
+    "secondary_muscles": ["Hamstrings", "Core"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "bodyweight_squat",
+    "default_hold_secs": 1,
+    "default_reps": 12,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 1, "concentric_secs": 1 },
+    "cues": [
+      "Feet shoulder-width apart, toes turned out 10-15 degrees.",
+      "Sit hips back and down while tracking knees over middle toes.",
+      "Keep chest proud and whole foot planted evenly on the floor."
+    ],
+    "common_mistakes": [
+      "Knees caving inward (valgus) on the way up.",
+      "Heels lifting off the floor at the bottom."
+    ]
+  },
+  {
+    "id": "dead-bug-core",
+    "name": "Dead Bug Core Stability",
+    "category": "strength",
+    "body_area": "core",
+    "primary_muscles": ["Transverse Abdominis", "Rectus Abdominis"],
+    "secondary_muscles": ["Hip Flexors"],
+    "glb_path": "assets/models/mannequin.glb",
+    "anim_clip": "dead_bug_core",
+    "default_hold_secs": 2,
+    "default_reps": 10,
+    "tempo": { "eccentric_secs": 3, "hold_secs": 2, "concentric_secs": 2 },
+    "cues": [
+      "Press lower back gently into the floor with ribs tucked down.",
+      "Extend opposite arm and leg slowly while exhaling.",
+      "Only lower the leg as far as your lower back stays flat."
+    ],
+    "common_mistakes": [
+      "Lower back arching off the floor as the leg extends.",
+      "Holding breath instead of controlled exhales."
+    ]
+  }
+]

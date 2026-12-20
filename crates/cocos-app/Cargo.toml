@@ -1,0 +1,10 @@
+[package]
+name = "cocos-app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+cocos-core = { path = "../cocos-core" }
+tracing.workspace = true
